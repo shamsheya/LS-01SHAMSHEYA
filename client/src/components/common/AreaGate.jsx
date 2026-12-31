@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
+
+// The free host puts the server to sleep, so keep trying while it wakes up
+const RETRY_DELAY_MS = 4000;
+const GIVE_UP_AFTER_MS = 2 * 60 * 1000;
 
 // Opens an area of the site without a login page, switching to its shared account
 function AreaGate({ role, children }) {
@@ -7,13 +11,29 @@ function AreaGate({ role, children }) {
   const [failed, setFailed] = useState(false);
   const ready = citizen?.role === role;
 
-  const open = useCallback(() => {
-    enter(role).catch(() => setFailed(true));
-  }, [enter, role]);
-
   useEffect(() => {
-    if (!loading && !ready) open();
-  }, [loading, ready, open]);
+    if (loading || ready || failed) return;
+
+    let timer;
+    let cancelled = false;
+    const startedAt = Date.now();
+
+    const open = async () => {
+      try {
+        await enter(role);
+      } catch {
+        if (cancelled) return;
+        if (Date.now() - startedAt > GIVE_UP_AFTER_MS) setFailed(true);
+        else timer = setTimeout(open, RETRY_DELAY_MS);
+      }
+    };
+    open();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [loading, ready, failed, enter, role]);
 
   if (ready) return children;
 
@@ -28,10 +48,7 @@ function AreaGate({ role, children }) {
         {failed && (
           <button
             type="button"
-            onClick={() => {
-              setFailed(false);
-              open();
-            }}
+            onClick={() => setFailed(false)}
             className="px-6 py-3 bg-ink text-paper rounded-full text-sm font-medium hover:bg-signal transition-colors"
           >
             Try again
