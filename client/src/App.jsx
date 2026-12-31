@@ -31,11 +31,13 @@ import EmployeeComplaintDetailPage from "./pages/EmployeeComplaintDetailPage";
 import EmployeeProfilePage from "./pages/EmployeeProfilePage";
 import EmployeeSettingsPage from "./pages/EmployeeSettingsPage";
 import PwaInstallPrompter from "./components/common/PwaInstallPrompter";
+import TemporaryDataNotice from "./components/common/TemporaryDataNotice";
 import "./App.css";
 
 function App() {
   return (
     <>
+      <TemporaryDataNotice />
       <PwaInstallPrompter />
       <Routes>
         {/* Public */}

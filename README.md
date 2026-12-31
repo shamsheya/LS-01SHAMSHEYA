@@ -424,6 +424,7 @@ Public signup only creates citizens, and only an admin can add employees. The sc
 
 Brevo, Cloudinary and Groq keys are optional for local development:
 
+- **Render only:** if `MONGO_URI` does not work, the server uses a temporary database that is erased on every restart, and the website shows a notice. `TEMP_DB_FALLBACK=false` turns this off.
 - **No login pages:** the citizen, employee and admin areas open directly, each on one shared account, so anyone with the link can use all three. Set `OPEN_ACCESS=false` on the server to block this; the login pages themselves were removed and are in the git history before this change.
 - **No Brevo key:** the signup and login API works with just the password, no code is emailed, and password reset by email is unavailable.
 - **No Cloudinary keys:** photos are saved in MongoDB.
