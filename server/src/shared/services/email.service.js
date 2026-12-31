@@ -1,3 +1,9 @@
+// Real Brevo keys start with "xkeysib-", so leftover placeholder text counts as not configured
+const isEmailConfigured = () => {
+  const sender = process.env.BREVO_SENDER_EMAIL || process.env.EMAIL_USER || "";
+  return (process.env.BREVO_API_KEY || "").startsWith("xkeysib-") && sender.includes("@");
+};
+
 const sendEmail = async (to, subject, message) => {
   const BREVO_API_KEY = process.env.BREVO_API_KEY;
   const BREVO_SENDER = process.env.BREVO_SENDER_EMAIL || process.env.EMAIL_USER;
@@ -43,4 +49,4 @@ const sendEmail = async (to, subject, message) => {
   }
 };
 
-module.exports = { sendEmail };
+module.exports = { sendEmail, isEmailConfigured };

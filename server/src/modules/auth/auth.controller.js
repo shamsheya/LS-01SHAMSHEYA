@@ -4,6 +4,29 @@ const { validateRegistration } = require("./auth.validation");
 const { hashPassword, comparePassword } = require("./password.service");
 const { createAndSendOtp, verifyOtp } = require("./otp.service");
 const { generateAccessToken } = require("./token.service");
+const { isEmailConfigured } = require("../../shared/services/email.service");
+
+// Without an email provider nobody could receive a code, so signup and login
+// skip the OTP step. Password reset stays unavailable: there the code is the
+// only proof of who is asking.
+const buildLoginResponse = (citizen) => ({
+  success: true,
+  message: "Login successful",
+  token: generateAccessToken(citizen._id),
+  citizen: {
+    id: citizen._id,
+    fullName: citizen.fullName,
+    email: citizen.email,
+    phone: citizen.phone,
+    role: citizen.role,
+    department: citizen.department,
+  },
+});
+
+// Tells the signup page whether it has to ask for an emailed code
+const getAuthConfig = (req, res) => {
+  return res.status(200).json({ success: true, otpRequired: isEmailConfigured() });
+};
 
 // STEP 1: Send OTP for registration (before account is created)
 const sendRegistrationOtp = async (req, res) => {
@@ -18,6 +41,14 @@ const sendRegistrationOtp = async (req, res) => {
     const existingCitizen = await Citizen.findOne({ email: lowerEmail });
     if (existingCitizen) {
       return res.status(400).json({ success: false, message: "This email is already registered" });
+    }
+
+    if (!isEmailConfigured()) {
+      return res.status(200).json({
+        success: true,
+        otpRequired: false,
+        message: "No email code is needed. Fill in the remaining details to create your account.",
+      });
     }
 
     const result = await createAndSendOtp(lowerEmail, "registration");
@@ -54,13 +85,14 @@ const register = async (req, res) => {
     const { fullName, email, phone, district, taluka, city, area, password } = req.body;
     const lowerEmail = email.trim().toLowerCase();
 
-    const verifiedOtp = await Otp.findOne({
+    const otpRequired = isEmailConfigured();
+    const verifiedOtp = otpRequired && await Otp.findOne({
       email: lowerEmail,
       purpose: "registration",
       verified: true,
     }).sort({ createdAt: -1 });
 
-    if (!verifiedOtp) {
+    if (otpRequired && !verifiedOtp) {
       return res.status(400).json({
         success: false,
         message: "Email is not verified. Please verify your email first.",
@@ -88,7 +120,7 @@ const register = async (req, res) => {
       city,
       area,
       passwordHash,
-      emailVerified: true,
+      emailVerified: otpRequired,
       role: "Citizen",
     });
 
@@ -137,6 +169,10 @@ const loginSendOtp = async (req, res) => {
       });
     }
 
+    if (!isEmailConfigured()) {
+      return res.status(200).json(buildLoginResponse(citizen));
+    }
+
     const result = await createAndSendOtp(citizen.email, "login");
 
     return res.status(200).json({
@@ -166,23 +202,9 @@ const loginVerifyOtp = async (req, res) => {
 
     await verifyOtp(citizen.email, "login", otp.trim());
 
-    const token = generateAccessToken(citizen._id);
-
     await Otp.deleteMany({ email: citizen.email, purpose: "login" });
 
-    return res.status(200).json({
-      success: true,
-      message: "Login successful",
-      token,
-      citizen: {
-        id: citizen._id,
-        fullName: citizen.fullName,
-        email: citizen.email,
-        phone: citizen.phone,
-        role: citizen.role,
-        department: citizen.department,
-      },
-    });
+    return res.status(200).json(buildLoginResponse(citizen));
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
   }
@@ -295,6 +317,13 @@ const forgotPasswordSendOtp = async (req, res) => {
       return res.status(400).json({ success: false, message: "Email is required" });
     }
 
+    if (!isEmailConfigured()) {
+      return res.status(503).json({
+        success: false,
+        message: "Password reset by email is not available yet. Please contact the administrator.",
+      });
+    }
+
     const lowerEmail = email.trim().toLowerCase();
     const citizen = await Citizen.findOne({ email: lowerEmail });
     if (!citizen) {
@@ -356,6 +385,7 @@ const resetPassword = async (req, res) => {
 };
 
 module.exports = {
+  getAuthConfig,
   sendRegistrationOtp,
   verifyRegistrationOtp,
   register,

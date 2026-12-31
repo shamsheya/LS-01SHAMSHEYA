@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const clientUrl = require("./config/clientUrl");
 
 let io = null;
 
@@ -9,7 +10,7 @@ const init = (server) => {
   const { Server } = require("socket.io");
 
   io = new Server(server, {
-    cors: { origin: process.env.CLIENT_URL || "*", credentials: true },
+    cors: { origin: clientUrl, credentials: true },
   });
 
   io.on("connection", (socket) => {

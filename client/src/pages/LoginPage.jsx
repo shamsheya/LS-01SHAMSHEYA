@@ -19,6 +19,18 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const finishLogin = (data) => {
+    login(data.citizen, data.token);
+    setMessage(data.message);
+
+    const role = data.citizen.role;
+    let redirectPath = "/dashboard";
+    if (role === ROLES.ADMIN) redirectPath = "/admin";
+    else if (role === ROLES.EMPLOYEE) redirectPath = "/employee";
+
+    setTimeout(() => navigate(redirectPath), 1000);
+  };
+
   // STEP 1: Verify email + password, trigger OTP
   const handleCredentialsSubmit = async (e) => {
     e.preventDefault();
@@ -26,6 +38,11 @@ function LoginPage() {
     setLoading(true);
     try {
       const res = await api.post("/api/auth/login/send-otp", { email, password });
+      // The server logs in directly when it has no email service to send a code
+      if (res.data.token) {
+        finishLogin(res.data);
+        return;
+      }
       setMessage(res.data.message);
       setStep("otp");
     } catch (err) {
@@ -42,15 +59,7 @@ function LoginPage() {
     setLoading(true);
     try {
       const res = await api.post("/api/auth/login/verify-otp", { email, otp });
-      login(res.data.citizen, res.data.token);
-      setMessage(res.data.message);
-
-      const role = res.data.citizen.role;
-      let redirectPath = "/dashboard";
-      if (role === ROLES.ADMIN) redirectPath = "/admin";
-      else if (role === ROLES.EMPLOYEE) redirectPath = "/employee";
-
-      setTimeout(() => navigate(redirectPath), 1000);
+      finishLogin(res.data);
     } catch (err) {
       setMessage(err.response?.data?.message || "OTP verification failed");
     } finally {

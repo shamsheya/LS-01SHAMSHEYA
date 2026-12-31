@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../services/api";
 import { useTranslation } from "react-i18next";
@@ -23,10 +23,19 @@ function SignupPage() {
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState("form"); // form -> otp -> done
   const [emailVerified, setEmailVerified] = useState(false);
+  const [otpRequired, setOtpRequired] = useState(true);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  // Without an email service the server cannot send codes, so skip that step
+  useEffect(() => {
+    api
+      .get("/api/auth/config")
+      .then((res) => setOtpRequired(res.data.otpRequired !== false))
+      .catch(() => {});
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -43,6 +52,10 @@ function SignupPage() {
     try {
       const res = await api.post("/api/auth/send-otp", { email: formData.email });
       setMessage(res.data.message);
+      if (res.data.otpRequired === false) {
+        setOtpRequired(false);
+        return;
+      }
       setStep("otp");
     } catch (err) {
       setMessage(err.response?.data?.message || "Failed to send OTP");
@@ -73,7 +86,7 @@ function SignupPage() {
     setMessage("");
     setErrors({});
 
-    if (!emailVerified) {
+    if (otpRequired && !emailVerified) {
       setMessage("Please verify your email address first");
       return;
     }
@@ -152,7 +165,7 @@ function SignupPage() {
                     onChange={handleChange}
                     disabled={emailVerified}
                   />
-                  {!emailVerified && (
+                  {otpRequired && !emailVerified && (
                     <button
                       type="button"
                       onClick={handleSendOtp}
@@ -255,7 +268,7 @@ function SignupPage() {
 
               <button
                 type="submit"
-                disabled={!emailVerified || loading}
+                disabled={(otpRequired && !emailVerified) || loading}
                 className="w-full py-3 bg-ink text-paper rounded-lg font-medium hover:bg-signal transition-colors disabled:opacity-40 disabled:cursor-not-allowed mt-2"
               >
                 {loading ? t("auth.please_wait") : t("auth.create_account_btn")}

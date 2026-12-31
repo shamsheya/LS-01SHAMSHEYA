@@ -5,6 +5,7 @@ const express = require("express");
 const http = require("http");
 const cors = require("cors");
 const connectDB = require("./config/db");
+const clientUrl = require("./config/clientUrl");
 const socket = require("./socket");
 const authRoutes = require("./modules/auth/auth.routes");
 const dashboardRoutes = require("./modules/dashboard/dashboard.routes");
@@ -20,6 +21,7 @@ const announcementRoutes = require("./modules/announcement/announcement.routes")
 const adminAnnouncementRoutes = require("./modules/announcement/adminAnnouncement.routes");
 const employeeSelfRoutes = require("./modules/employee/employeeSelf.routes");
 const publicRoutes = require("./modules/public/public.routes");
+const { servePhoto } = require("./middleware/upload.middleware");
 const path = require("path");
 
 connectDB();
@@ -27,7 +29,7 @@ connectDB();
 const app = express();
 
 app.use(cors({
-  origin: process.env.CLIENT_URL || "*",
+  origin: clientUrl,
   credentials: true,
 }));
 app.use(express.json());
@@ -40,6 +42,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/complaints", complaintRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
+app.get("/uploads/:filename", servePhoto);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/support", supportRoutes);
 app.use("/api/admin", adminRoutes);

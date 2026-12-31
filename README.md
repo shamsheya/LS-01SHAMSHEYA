@@ -423,8 +423,8 @@ Public signup only creates citizens, and only an admin can add employees. The sc
 
 Brevo, Cloudinary and Groq keys are optional for local development:
 
-- **No Brevo key:** emails, including the OTP needed for every login, are printed in the server terminal.
-- **No Cloudinary keys:** photos are saved in `server/uploads`.
+- **No Brevo key:** signup and login work with just the password, no code is emailed, and password reset by email is unavailable.
+- **No Cloudinary keys:** photos are saved in MongoDB.
 - **No Groq key:** every new complaint gets "Medium" priority.
 
 ### Running Locally
@@ -525,7 +525,7 @@ LS-01SHAMSHEYA/
 │   │   │   └── utils/               # SLA tracking utility
 │   │   ├── server.js                # Express app setup, CORS, routes
 │   │   └── socket.js                # Socket.io initialization & helpers
-│   ├── uploads/                     # Local photo storage when Cloudinary is not configured (git-ignored)
+│   ├── uploads/                     # Older locally stored photos (git-ignored)
 │   ├── .env.example                 # Environment variable template
 │   └── index.js                     # Entry point
 │

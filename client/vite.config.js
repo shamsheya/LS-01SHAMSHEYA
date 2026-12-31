@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // Offline caching must match this deployment's own backend
 const apiCachePattern = (mode) => {
-  const apiUrl = loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL || 'http://localhost:5000'
+  const apiUrl = (loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL || '').trim().split(/\s/)[0].replace(/\/+$/, '') || 'http://localhost:5000'
   const escaped = apiUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return new RegExp(`^${escaped}/api/.*`, 'i')
 }
