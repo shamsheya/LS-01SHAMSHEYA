@@ -397,8 +397,8 @@ Complaints remaining in **"Submitted"** status for more than **7 days** are flag
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/shamsheya/CY-02SHAMSHEYA.git
-cd CY-02SHAMSHEYA
+git clone https://github.com/shamsheya/LS-01SHAMSHEYA.git
+cd LS-01SHAMSHEYA
 
 # 2. Install server dependencies
 cd server
@@ -485,7 +485,7 @@ Open **http://localhost:5173** in your browser.
 ## 📁 Project Structure
 
 ```
-CY-02SHAMSHEYA/
+LS-01SHAMSHEYA/
 ├── client/                          # React Frontend
 │   ├── public/                      # Static assets, PWA manifest, service worker
 │   ├── src/
