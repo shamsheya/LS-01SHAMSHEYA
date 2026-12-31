@@ -1,10 +1,8 @@
 import { Link } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet-async";
 
 function HomePage() {
-  const { citizen, logout } = useAuth();
   const { t, i18n } = useTranslation();
 
   const changeLanguage = (lng) => {
@@ -55,28 +53,15 @@ function HomePage() {
           <Link to="/community" className="px-4 py-2 text-ink hover:text-signal transition-colors">
             {t("nav.community_feed")}
           </Link>
-          {citizen ? (
-            <>
-              <Link to="/dashboard" className="px-4 py-2 text-ink hover:text-signal transition-colors">
-                {t("nav.dashboard")}
-              </Link>
-              <button
-                onClick={logout}
-                className="px-4 py-2 border border-line rounded-full text-ink hover:border-ink transition-colors"
-              >
-                {t("nav.log_out")}
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="px-4 py-2 text-ink hover:text-signal transition-colors">
-                {t("nav.log_in")}
-              </Link>
-              <Link to="/signup" className="px-4 py-2 bg-ink text-paper rounded-full hover:bg-signal transition-colors">
-                {t("nav.sign_up")}
-              </Link>
-            </>
-          )}
+          <Link to="/dashboard" className="px-4 py-2 text-ink hover:text-signal transition-colors">
+            {t("nav.dashboard")}
+          </Link>
+          <Link to="/employee" className="px-4 py-2 text-ink hover:text-signal transition-colors">
+            {t("nav.employee")}
+          </Link>
+          <Link to="/admin" className="px-4 py-2 text-ink hover:text-signal transition-colors">
+            {t("nav.admin")}
+          </Link>
         </nav>
       </header>
 
@@ -90,20 +75,12 @@ function HomePage() {
             {t("home.description")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            {citizen ? (
-              <Link to="/dashboard" className="px-6 py-3 bg-signal text-paper rounded-full font-medium hover:bg-signal-dark transition-colors">
-                {t("home.go_to_dashboard")}
-              </Link>
-            ) : (
-              <>
-                <Link to="/signup" className="px-6 py-3 bg-signal text-paper rounded-full font-medium hover:bg-signal-dark transition-colors">
-                  {t("home.create_account")}
-                </Link>
-                <Link to="/login" className="px-6 py-3 border border-line text-ink rounded-full font-medium hover:border-ink transition-colors">
-                  {t("home.already_have_one")}
-                </Link>
-              </>
-            )}
+            <Link to="/dashboard/new-complaint" className="px-6 py-3 bg-signal text-paper rounded-full font-medium hover:bg-signal-dark transition-colors">
+              {t("home.report_issue")}
+            </Link>
+            <Link to="/dashboard" className="px-6 py-3 border border-line text-ink rounded-full font-medium hover:border-ink transition-colors">
+              {t("home.go_to_dashboard")}
+            </Link>
           </div>
         </div>
       </main>

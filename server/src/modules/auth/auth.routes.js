@@ -15,7 +15,9 @@ const {
   forgotPasswordSendOtp,
   resetPassword,
 } = require("./auth.controller");
+const { enter } = require("./openAccess.controller");
 
+router.post("/enter", enter);
 router.get("/config", getAuthConfig);
 router.post("/send-otp", sendRegistrationOtp);
 router.post("/verify-otp", verifyRegistrationOtp);

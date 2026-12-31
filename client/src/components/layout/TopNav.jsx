@@ -205,7 +205,7 @@ function TopNav({ onMenuClick }) {
                   onClick={handleLogout}
                   className="w-full text-left px-4 py-2 text-sm text-error hover:bg-ink/5"
                 >
-                  Logout
+                  Exit
                 </button>
               </div>
             </>

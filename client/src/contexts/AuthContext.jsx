@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useCallback, useContext, useState, useEffect } from "react";
 import api from "../services/api";
 import { connectSocket, disconnectSocket } from "../services/socket";
 
@@ -36,19 +36,16 @@ export function AuthProvider({ children }) {
     initAuth();
   }, []);
 
-  const login = async (citizenData, token) => {
-    sessionStorage.setItem("token", token);
-    try {
-      // Fetch the complete profile right after login, not just the partial login response
-      const res = await api.get("/api/auth/me");
-      sessionStorage.setItem("citizen", JSON.stringify(res.data.citizen));
-      setCitizen(res.data.citizen);
-    } catch (error) {
-      sessionStorage.setItem("citizen", JSON.stringify(citizenData));
-      setCitizen(citizenData);
-    }
+  // Opens a session on the shared account of the given role
+  const enter = useCallback(async (role) => {
+    const { data } = await api.post("/api/auth/enter", { role });
+    disconnectSocket();
+    sessionStorage.setItem("token", data.token);
+    const res = await api.get("/api/auth/me");
+    sessionStorage.setItem("citizen", JSON.stringify(res.data.citizen));
+    setCitizen(res.data.citizen);
     connectSocket();
-  };
+  }, []);
 
   const logout = () => {
     sessionStorage.removeItem("citizen");
@@ -63,7 +60,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ citizen, login, logout, loading, updateCitizen }}>
+    <AuthContext.Provider value={{ citizen, enter, logout, loading, updateCitizen }}>
       {children}
     </AuthContext.Provider>
   );

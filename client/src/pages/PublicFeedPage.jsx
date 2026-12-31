@@ -4,7 +4,6 @@ import { Search, MapPin, Users, ChevronLeft, ChevronRight, ShieldCheck, Trophy, 
 import api from "../services/api";
 import { COMPLAINT_CATEGORIES, STATUS_COLORS } from "../constants/complaint.constants";
 import { connectSocket } from "../services/socket";
-import { useAuth } from "../contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet-async";
 
@@ -15,7 +14,6 @@ function PublicFeedPage() {
   const [loading, setLoading] = useState(true);
   const [leaderboard, setLeaderboard] = useState([]);
 
-  const { citizen, logout } = useAuth();
   const { t, i18n } = useTranslation();
 
   const changeLanguage = (lng) => {
@@ -111,28 +109,15 @@ function PublicFeedPage() {
               </button>
             </div>
 
-            {citizen ? (
-              <>
-                <Link to="/dashboard" className="px-4 py-2 text-ink hover:text-signal transition-colors">
-                  {t("nav.dashboard")}
-                </Link>
-                <button
-                  onClick={logout}
-                  className="px-4 py-2 border border-line rounded-full text-ink hover:border-ink transition-colors"
-                >
-                  {t("nav.log_out")}
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="px-4 py-2 text-ink hover:text-signal transition-colors">
-                  {t("nav.log_in")}
-                </Link>
-                <Link to="/signup" className="px-4 py-2 bg-ink text-paper rounded-full hover:bg-signal transition-colors">
-                  Report an Issue
-                </Link>
-              </>
-            )}
+            <Link to="/dashboard" className="px-4 py-2 text-ink hover:text-signal transition-colors">
+              {t("nav.dashboard")}
+            </Link>
+            <Link to="/employee" className="px-4 py-2 text-ink hover:text-signal transition-colors">
+              {t("nav.employee")}
+            </Link>
+            <Link to="/admin" className="px-4 py-2 text-ink hover:text-signal transition-colors">
+              {t("nav.admin")}
+            </Link>
           </nav>
         </div>
       </header>
@@ -299,9 +284,9 @@ function PublicFeedPage() {
 
         <div className="mt-12 text-center bg-white border border-line rounded-2xl p-8">
           <p className="text-ink font-medium mb-1">Facing a similar issue?</p>
-          <p className="text-slate text-sm mb-4">Create a free account and report it in under a minute.</p>
+          <p className="text-slate text-sm mb-4">Report it in under a minute. No account needed.</p>
           <Link
-            to="/signup"
+            to="/dashboard/new-complaint"
             className="inline-block px-6 py-2.5 bg-signal text-paper rounded-full font-medium hover:bg-signal-dark transition-colors"
           >
             Report an Issue

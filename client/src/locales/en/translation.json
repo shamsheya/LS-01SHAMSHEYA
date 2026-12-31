@@ -2,6 +2,8 @@
     "nav": {
         "community_feed": "Community Feed",
         "dashboard": "Dashboard",
+        "employee": "Employee",
+        "admin": "Admin",
         "log_out": "Log out",
         "log_in": "Log in",
         "sign_up": "Sign up"
@@ -10,6 +12,7 @@
         "subtitle": "Civic Grievance Registry",
         "title": "Report it. Track it.<br />Get it resolved.",
         "description": "A direct line between citizens and the departments responsible for fixing what's broken in your neighborhood.",
+        "report_issue": "Report an issue",
         "go_to_dashboard": "Go to Dashboard",
         "create_account": "Create an account",
         "already_have_one": "I already have one"

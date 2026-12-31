@@ -1,16 +1,8 @@
-import { Navigate } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
+import AreaGate from "./AreaGate";
+import { ROLES } from "../../shared/constants/roles";
 
 function ProtectedRoute({ children }) {
-  const { citizen, loading } = useAuth();
-
-  if (loading) return null;
-
-  if (!citizen) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return children;
+  return <AreaGate role={ROLES.CITIZEN}>{children}</AreaGate>;
 }
 
 export default ProtectedRoute;

@@ -84,7 +84,7 @@ function AdminSidebar({ open, onClose }) {
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-paper/70 hover:bg-paper/10 hover:text-paper transition-colors"
           >
             <LogOut size={18} />
-            Log out
+            Exit
           </button>
         </div>
       </aside>

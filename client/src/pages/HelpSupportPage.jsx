@@ -26,7 +26,7 @@ const FAQS = [
   },
   {
     q: "Is my personal information secure?",
-    a: "Yes. Your password is encrypted, and every login requires two-step verification (password + OTP) to keep your account secure.",
+    a: "This site has no login, so anything you enter here can be seen by other visitors. Please do not include private details in a complaint.",
   },
 ];
 

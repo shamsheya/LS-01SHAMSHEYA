@@ -1,9 +1,6 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage";
 import PublicFeedPage from "./pages/PublicFeedPage";
-import SignupPage from "./pages/SignupPage";
-import LoginPage from "./pages/LoginPage";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import DashboardPage from "./pages/DashboardPage";
 import NewComplaintPage from "./pages/NewComplaintPage";
 import MyComplaintsPage from "./pages/MyComplaintsPage";
@@ -44,9 +41,9 @@ function App() {
         {/* Public */}
         <Route path="/" element={<HomePage />} />
         <Route path="/community" element={<PublicFeedPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        {["/login", "/signup", "/forgot-password"].map((path) => (
+          <Route key={path} path={path} element={<Navigate to="/" replace />} />
+        ))}
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
         {/* Citizen Portal */}

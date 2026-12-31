@@ -277,6 +277,7 @@ Authorized government users can:
 
 | Method | Endpoint | Access | Description |
 |--------|----------|--------|-------------|
+| `POST` | `/enter` | Public | Open an area on its shared account (no login) |
 | `POST` | `/send-otp` | Public | Send OTP for registration |
 | `POST` | `/verify-otp` | Public | Verify registration OTP |
 | `POST` | `/register` | Public | Complete registration |
@@ -423,7 +424,8 @@ Public signup only creates citizens, and only an admin can add employees. The sc
 
 Brevo, Cloudinary and Groq keys are optional for local development:
 
-- **No Brevo key:** signup and login work with just the password, no code is emailed, and password reset by email is unavailable.
+- **No login pages:** the citizen, employee and admin areas open directly, each on one shared account, so anyone with the link can use all three. Set `OPEN_ACCESS=false` on the server to block this; the login pages themselves were removed and are in the git history before this change.
+- **No Brevo key:** the signup and login API works with just the password, no code is emailed, and password reset by email is unavailable.
 - **No Cloudinary keys:** photos are saved in MongoDB.
 - **No Groq key:** every new complaint gets "Medium" priority.
 
