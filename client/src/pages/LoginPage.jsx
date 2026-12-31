@@ -176,7 +176,7 @@ function LoginPage() {
           )}
 
           <p className="text-center text-sm text-slate mt-6">
-            {t("auth.no_account")} <Link to="/signup" className="text-ink font-medium hover:text-signal">{t("auth.sign_up")}</Link>
+            {t("auth.no_account")} <Link to="/signup" className="text-ink font-medium hover:text-signal">{t("nav.sign_up")}</Link>
           </p>
         </div>
       </div>
